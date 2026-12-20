@@ -78,4 +78,4 @@ Double-click **`build.tool`**. It checks the localizations, builds a universal a
 
 ## Credits
 
-Copyright © 2026 chris1111, All Rights Reserved.
+Copyright © 2026 chris1111

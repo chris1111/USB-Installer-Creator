@@ -1,5 +1,5 @@
 // USB Installer Creator
-//  Copyright (c) 2026 chris1111. All rights reserved.
+//  Copyright (c) 2026 chris1111
 
 import Cocoa
 import UniformTypeIdentifiers

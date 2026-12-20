@@ -1,0 +1,95 @@
+# Builds USB Installer Creator.app and publishes a GitHub release automatically.
+#
+# Runs when Info.plist is changed on main (version bump), or by hand from
+# Actions > Release > Run workflow.
+# The release tag is v<CFBundleShortVersionString>. If that tag already exists,
+# nothing is published.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: ['Info.plist']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Info.plist)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          git fetch --tags --force
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release v$VERSION already exists. Change CFBundleShortVersionString in Info.plist to publish a new release."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build
+        if: steps.version.outputs.exists == 'false'
+        run: bash build.tool
+
+      - name: Package
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          ditto -c -k --sequesterRsrc --keepParent "build/USB Installer Creator.app" "USB-Installer-Creator-$VERSION.zip"
+          ls -l "USB-Installer-Creator-$VERSION.zip"
+
+      - name: Release notes
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          PREV=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          {
+            echo "## USB Installer Creator $VERSION"
+            echo
+            echo "Create a bootable macOS installer USB key with one button — macOS Big Sur 11 to macOS Tahoe 26."
+            echo
+            echo "### Download"
+            echo "Download **USB-Installer-Creator-$VERSION.zip** below, unzip it and move **USB Installer Creator.app** to Applications."
+            echo
+            echo "### First launch"
+            echo "The app is signed ad-hoc (not notarized), so macOS blocks the first launch."
+            echo "Open **System Settings › Privacy & Security** and click **Open Anyway**."
+            echo
+            echo "### Requirements"
+            echo "- macOS 11 Big Sur or later"
+            echo "- An administrator password"
+            echo "- A USB key of 32 GB or more"
+            echo "- A full **Install macOS** app (Big Sur 11 to Tahoe 26) in Applications"
+            echo
+            echo "### Changes"
+            if [ -n "$PREV" ]; then
+              git log --no-merges --pretty='- %s' "$PREV..HEAD"
+              echo
+              echo "**Full Changelog**: https://github.com/${{ github.repository }}/compare/$PREV...v$VERSION"
+            else
+              echo "- First release."
+            fi
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Publish release
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          gh release create "v$VERSION" "USB-Installer-Creator-$VERSION.zip" \
+            --title "USB Installer Creator $VERSION" \
+            --notes-file release-notes.md \
+            --target "$GITHUB_SHA"

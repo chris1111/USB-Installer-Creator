@@ -1,3 +1,5 @@
+[![pages-build-deployment](https://github.com/chris1111/USB-Installer-Creator/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/chris1111/USB-Installer-Creator/actions/workflows/pages/pages-build-deployment) [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://github.com/chris1111/USB-Installer-Creator/blob/main/LICENSE) [![.github/workflows/release.yml](https://github.com/chris1111/USB-Installer-Creator/actions/workflows/release.yml/badge.svg)](https://github.com/chris1111/USB-Installer-Creator/actions/workflows/release.yml)
+
 <p align="center">
   <img src="Resources/LogoIcon.png" width="180" alt="USB Installer Creator">
 </p>

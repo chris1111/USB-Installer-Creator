@@ -1,5 +1,7 @@
 #!/bin/bash
 # Double-click to build "USB Installer Creator.app" (universal x86_64 + arm64, macOS 11+).
+# Copyright (c) 2026 chris1111. All rights reserved.
+
 cd "$(dirname "$0")" || exit 1
 
 APP_NAME="USB Installer Creator"
